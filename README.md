@@ -13,7 +13,7 @@
 ```
 
 [![Check](https://github.com/AtlasReaper311/worker-meta-kit/actions/workflows/check.yml/badge.svg)](https://github.com/AtlasReaper311/worker-meta-kit/actions)
-![Version](https://img.shields.io/badge/version-2.0.0-f5a623?style=flat-square&labelColor=0a0a0f)
+![Version](https://img.shields.io/badge/version-2.1.0-f5a623?style=flat-square&labelColor=0a0a0f)
 ![Runtime](https://img.shields.io/badge/runtime-cloudflare_workers-f5a623?style=flat-square&labelColor=0a0a0f)
 ![Deps](https://img.shields.io/badge/dependencies-zero-aaa9a0?style=flat-square&labelColor=0a0a0f)
 ![Cost](https://img.shields.io/badge/cost-%C2%A30-aaa9a0?style=flat-square&labelColor=0a0a0f)

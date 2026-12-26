@@ -15,7 +15,7 @@ test("v1 routes answer as before", async () => {
   assert.deepEqual(await (await call("/health")).json(), {
     ok: true,
     name: "worker-meta-kit-example",
-    version: "2.0.0",
+    version: "2.1.0",
   });
   const boom = await call("/boom");
   assert.equal(boom.status, 500);

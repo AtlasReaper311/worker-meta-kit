@@ -1,5 +1,5 @@
 /**
- * envelope.js :: worker-meta-kit v2.0.0 :: the alert envelope convention.
+ * envelope.js :: worker-meta-kit v2.1.0 :: the alert envelope convention.
  *
  * Every Worker in a fleet emits the same five-field event shape and lets
  * ONE sink Worker decide what a notification looks like. The alternative

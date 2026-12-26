@@ -1,5 +1,5 @@
 /**
- * cors.js :: worker-meta-kit v2.0.0 :: the CORS convention.
+ * cors.js :: worker-meta-kit v2.1.0 :: the CORS convention.
  *
  * One allowlist, one behaviour:
  *
@@ -45,6 +45,11 @@ export function parseOrigins(value) {
  * @property {string} [allowHeaders] - Access-Control-Allow-Headers
  * @property {string} [exposeHeaders] - Access-Control-Expose-Headers
  * @property {number} [maxAge] - Access-Control-Max-Age, seconds
+ * @property {boolean} [onlyWhenAllowed] - when true, methods, allowHeaders,
+ *   exposeHeaders and maxAge are emitted only for an allowlisted origin.
+ *   Default false: they are emitted for every caller. Use true to keep a
+ *   Worker whose existing responses grant nothing to unlisted origins
+ *   byte-identical after it adopts this module.
  */
 
 /**
@@ -60,6 +65,15 @@ export function corsHeaders(request, options = {}) {
     : parseOrigins(options.allowedOrigins);
   const origin = request.headers.get("Origin");
   const headers = { Vary: "Origin" };
+  const isAllowed = Boolean(origin && origin !== "null" && allowed.includes(origin));
+  if (isAllowed || !options.onlyWhenAllowed) {
+    addOptional(headers, options);
+  }
+  if (isAllowed) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+
+function addOptional(headers, options) {
   if (options.methods) headers["Access-Control-Allow-Methods"] = options.methods;
   if (options.allowHeaders) {
     headers["Access-Control-Allow-Headers"] = options.allowHeaders;
@@ -70,10 +84,6 @@ export function corsHeaders(request, options = {}) {
   if (Number.isFinite(options.maxAge)) {
     headers["Access-Control-Max-Age"] = String(options.maxAge);
   }
-  if (origin && origin !== "null" && allowed.includes(origin)) {
-    headers["Access-Control-Allow-Origin"] = origin;
-  }
-  return headers;
 }
 
 /**
