@@ -38,3 +38,12 @@ SERVICE_NAME = "worker-meta-kit-example"
 # routes = [
 #   { pattern = "api.example.com/kit*", zone_id = "<your-zone-id>" }
 # ]
+
+# ---------------------------------------------------------------------
+# Admin route (POST /admin/reset) and CORS. Both are off until set:
+#   wrangler secret put ADMIN_TOKEN     (unset means every call is 401)
+# ALLOWED_ORIGINS is a comma-separated allowlist for the admin route;
+# unset means no browser origin is allowed.
+# ---------------------------------------------------------------------
+# [vars]
+# ALLOWED_ORIGINS = "https://example.com"

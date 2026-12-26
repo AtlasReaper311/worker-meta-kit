@@ -1,5 +1,5 @@
 /**
- * envelope.js :: the alert envelope convention.
+ * envelope.js :: worker-meta-kit v2.0.0 :: the alert envelope convention.
  *
  * Every Worker in a fleet emits the same five-field event shape and lets
  * ONE sink Worker decide what a notification looks like. The alternative
@@ -46,6 +46,29 @@
 export const LEVELS = ["success", "info", "warning", "failure"];
 
 /**
+ * Build the envelope object without sending it. Pure; used by notify()
+ * and by tests that assert the exact shape a sink will receive.
+ *
+ * @param {object} env
+ * @param {object} event - see notify()
+ * @returns {{source:string, level:string, title:string, message?:string, fields?:object}}
+ */
+export function buildEnvelope(env, event) {
+  const level = LEVELS.includes(event.level) ? event.level : "info";
+  const body = {
+    source: event.source || env.SERVICE_NAME || "worker",
+    level,
+    title: event.title,
+    message: event.message,
+    fields: event.fields,
+  };
+  // Undefined keys out before serialisation; the sink should never have
+  // to distinguish "absent" from "present but undefined".
+  Object.keys(body).forEach((k) => body[k] === undefined && delete body[k]);
+  return body;
+}
+
+/**
  * Emit one envelope toward whatever sink is configured.
  *
  * @param {object} env - the Worker env (bindings, vars, secrets)
@@ -62,17 +85,7 @@ export const LEVELS = ["success", "info", "warning", "failure"];
  * @returns {Promise<{delivered: boolean, via: "binding"|"url"|"console"}>}
  */
 export async function notify(env, event, options = {}) {
-  const level = LEVELS.includes(event.level) ? event.level : "info";
-  const body = {
-    source: event.source || env.SERVICE_NAME || "worker",
-    level,
-    title: event.title,
-    message: event.message,
-    fields: event.fields,
-  };
-  // Undefined keys out before serialisation; the sink should never have
-  // to distinguish "absent" from "present but undefined".
-  Object.keys(body).forEach((k) => body[k] === undefined && delete body[k]);
+  const body = buildEnvelope(env, event);
 
   const path = options.path || "/notify";
   const requestInit = {
@@ -110,4 +123,33 @@ export async function notify(env, event, options = {}) {
     );
     return { delivered: false, via: "console" };
   }
+}
+
+/**
+ * Report a caught error as a failure envelope, the standard way.
+ *
+ * Pass ctx so delivery runs through ctx.waitUntil() and never delays the
+ * response. Without ctx the delivery promise is returned for the caller
+ * to await. Never throws, like notify().
+ *
+ * @param {object} env
+ * @param {{waitUntil: Function}|null|undefined} ctx
+ * @param {unknown} err
+ * @param {object} [details]
+ * @param {string} [details.title] - defaults to "unhandled error"
+ * @param {object} [details.fields]
+ * @param {string} [details.source]
+ * @returns {Promise<{delivered: boolean, via: string}>}
+ */
+export function notifyFailure(env, ctx, err, details = {}) {
+  const message = String(err && err.message ? err.message : err);
+  const pending = notify(env, {
+    level: "failure",
+    title: details.title || "unhandled error",
+    message,
+    fields: details.fields,
+    source: details.source,
+  });
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(pending);
+  return pending;
 }

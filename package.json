@@ -1,11 +1,12 @@
 {
   "name": "worker-meta-kit",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Self-documenting Workers via /_meta plus a fixed alert envelope. Zero dependencies.",
   "scripts": {
-    "check": "node --check src/meta.js && node --check src/envelope.js && node --check src/index.js",
+    "check": "node --check src/meta.js && node --check src/envelope.js && node --check src/auth.js && node --check src/cors.js && node --check src/index.js && node --test test/*.test.js",
+    "test": "node --test test/*.test.js",
     "release:pack": "python3 scripts/build_release.py --output-dir reports/release"
   }
 }
