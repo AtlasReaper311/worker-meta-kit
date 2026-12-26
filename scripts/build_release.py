@@ -22,7 +22,11 @@ RELEASE_MEMBERS = (
     "package.json",
     "package-lock.json",
     "wrangler.toml",
+    "scripts/verify_vendored.py",
     "docs/adapting-the-sink.md",
+    "docs/adopting-v2.md",
+    "src/auth.js",
+    "src/cors.js",
     "src/envelope.js",
     "src/index.js",
     "src/meta.js",
@@ -53,7 +57,13 @@ def validate_inputs(version: str) -> None:
     source = (ROOT / "src/index.js").read_text(encoding="utf-8")
     if f'version: "{version}"' not in source:
         raise RuntimeError("example Worker /_meta version does not match VERSION")
-    for relative in ("src/meta.js", "src/envelope.js", "src/index.js"):
+    for relative in (
+        "src/meta.js",
+        "src/envelope.js",
+        "src/auth.js",
+        "src/cors.js",
+        "src/index.js",
+    ):
         subprocess.run(["node", "--check", relative], cwd=ROOT, check=True)
 
 

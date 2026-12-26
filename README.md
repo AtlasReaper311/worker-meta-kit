@@ -13,12 +13,12 @@
 ```
 
 [![Check](https://github.com/AtlasReaper311/worker-meta-kit/actions/workflows/check.yml/badge.svg)](https://github.com/AtlasReaper311/worker-meta-kit/actions)
-![Version](https://img.shields.io/badge/version-1.0.0-f5a623?style=flat-square&labelColor=0a0a0f)
+![Version](https://img.shields.io/badge/version-2.0.0-f5a623?style=flat-square&labelColor=0a0a0f)
 ![Runtime](https://img.shields.io/badge/runtime-cloudflare_workers-f5a623?style=flat-square&labelColor=0a0a0f)
 ![Deps](https://img.shields.io/badge/dependencies-zero-aaa9a0?style=flat-square&labelColor=0a0a0f)
 ![Cost](https://img.shields.io/badge/cost-%C2%A30-aaa9a0?style=flat-square&labelColor=0a0a0f)
 
-Two 50-line conventions that keep a fleet of Cloudflare Workers legible to itself: a fixed `/_meta` endpoint so infrastructure can be asked what exists, and a fixed alert envelope so notification plumbing is written once instead of once per Worker. This repo is a GitHub template: a deployable example Worker carrying both, plus the two vendorable modules and the docs to adapt them.
+Four small conventions that keep a fleet of Cloudflare Workers legible and safe: a fixed `/_meta` endpoint so infrastructure can be asked what exists, a fixed alert envelope so notification plumbing is written once, an auth helper that checks the caller before anything changes, and one CORS allowlist behaviour. This repo is a GitHub template: a deployable example Worker carrying both, plus the two vendorable modules and the docs to adapt them.
 
 ## The problem this solves
 
@@ -36,7 +36,13 @@ Both problems are contract problems, and both contracts fit in one file each.
 src/meta.js         the /_meta module; vendor this file, add one import line
 src/envelope.js     the envelope emitter; binding first, URL fallback,
                     console tier so a fleet is observable before a sink exists
-src/index.js        a working example Worker: /, /health, /boom, /_meta
+src/auth.js         bearer auth: check before change, constant-time compare,
+                    fail closed on an unset secret
+src/cors.js         origin allowlist, Vary: Origin, no wildcard
+src/index.js        a working example Worker: /, /health, /boom, /_meta,
+                    and a guarded POST /admin/reset
+scripts/verify_vendored.py   prove a Worker's copies match one release
+docs/adopting-v2.md how a Worker opts in, pins, verifies and rolls back
 docs/adapting-the-sink.md   a complete minimal sink plus Slack, generic
                     webhook, and console adapters
 wrangler.toml       deployable as-is; the fleet wiring is documented inline
@@ -65,10 +71,17 @@ if (meta) return meta;
 
 Vendoring is the point, not a compromise: these are 50-line files, and copying them beats a package dependency, a publish step, and a supply chain at this size. Keep one repo's copies canonical; changes land there first and re-vendor outward.
 
+## Auth and CORS (v2)
+
+`requireAuth(request, env.TOKEN, work)` runs `work` only after the caller's bearer token matches, so the "change first, check later" ordering cannot be written by accident. The comparison is constant time, an unset secret rejects everything, and every failure returns the same 401. `corsHeaders()` reflects an origin only when it is on the allowlist and always sends `Vary: Origin`. See [`docs/adopting-v2.md`](docs/adopting-v2.md) for how a Worker adopts them.
+
+v2 is additive: `handleMeta()` and `notify()` return exactly what they did in v1. Each Worker pins one exact release and moves only in its own pull request.
+
 ## The rules that make the contracts hold
 
 - The `/_meta` shape evolves additively only. Add fields freely; never remove or rename the six base fields once anything consumes them.
 - The `level` vocabulary stays closed at four. A fifth level invented by one Worker is a rendering bug in every consumer; finer grain belongs in `fields`.
+- Authenticate before you change anything. Read request bodies inside the `requireAuth()` callback.
 - Honest descriptions or none. A self-reported registry is only as useful as its worst entry.
 
 ## Template repository note
