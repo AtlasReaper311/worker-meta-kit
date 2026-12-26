@@ -34,5 +34,5 @@ test("verify_vendored: matches a release, catches edits and strangers", () => {
   writeFileSync(join(vendored, "auth.js"), "// edited\n", { flag: "a" });
   const bad = run("auth.js");
   assert.equal(bad.status, 1);
-  assert.match(bad.stderr, /auth\.js: differs from release 2\.0\.0/);
+  assert.match(bad.stderr, /auth\.js: differs from release 2\.1\.0/);
 });

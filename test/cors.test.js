@@ -69,3 +69,25 @@ test("preflight: 204, no body, allowlist honoured", async () => {
   assert.equal(no.status, 204);
   assert.equal(no.headers.get("access-control-allow-origin"), null);
 });
+
+test("onlyWhenAllowed: optional headers go to allowlisted origins only", () => {
+  const opts = {
+    allowedOrigins: ALLOWED,
+    methods: "GET, OPTIONS",
+    allowHeaders: "Accept",
+    exposeHeaders: "x-cache",
+    maxAge: 60,
+    onlyWhenAllowed: true,
+  };
+  const allowed = corsHeaders(from("https://a.example"), opts);
+  assert.equal(allowed["Access-Control-Allow-Origin"], "https://a.example");
+  assert.equal(allowed["Access-Control-Allow-Methods"], "GET, OPTIONS");
+  assert.equal(allowed["Access-Control-Max-Age"], "60");
+  for (const origin of ["https://evil.example", undefined, "null"]) {
+    const h = corsHeaders(from(origin), opts);
+    assert.deepEqual(Object.keys(h), ["Vary"]);
+  }
+  // Default (false) keeps v2.0.0 behaviour for everyone.
+  const dflt = corsHeaders(from("https://evil.example"), { ...opts, onlyWhenAllowed: false });
+  assert.equal(dflt["Access-Control-Allow-Methods"], "GET, OPTIONS");
+});

@@ -1,5 +1,5 @@
 /**
- * meta.js :: worker-meta-kit v2.0.0 :: the /_meta convention.
+ * meta.js :: worker-meta-kit v2.1.0 :: the /_meta convention.
  *
  * Every Worker in a fleet answers GET <route-prefix>/_meta with the same
  * fixed JSON shape describing itself. A crawler, a dashboard, a teammate,

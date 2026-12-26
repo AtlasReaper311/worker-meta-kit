@@ -31,7 +31,7 @@ const META = {
   name: "worker-meta-kit-example",
   description:
     "Template example: self-documenting via /_meta, alerting via the fixed envelope",
-  version: "2.0.0",
+  version: "2.1.0",
   endpoints: [
     { method: "GET", path: "/", description: "Hello; points at /_meta" },
     { method: "GET", path: "/health", description: "Liveness" },

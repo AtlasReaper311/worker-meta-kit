@@ -1,5 +1,5 @@
 /**
- * auth.js :: worker-meta-kit v2.0.0 :: the auth convention.
+ * auth.js :: worker-meta-kit v2.1.0 :: the auth convention.
  *
  * Three rules, written once so no Worker re-derives them:
  *

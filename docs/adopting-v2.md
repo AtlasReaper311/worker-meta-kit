@@ -9,7 +9,7 @@ when its own repo changes.
 ## The rules
 
 1. **Pin an exact version.** Vendor files from one release tag, for example
-   `v2.0.0`, never from `main`. Put the tag in the commit message that adds
+   `v2.1.0`, never from `main`. Put the tag in the commit message that adds
    them. Each module carries its version on its second line.
 2. **Opt in per Worker.** There is no shared runtime and no registry. Fixing
    a problem in the kit means a new release; each Worker then adopts it in
@@ -25,13 +25,13 @@ when its own repo changes.
 | File | Contract |
 | --- | --- |
 | `auth.js` | Bearer check before any change, constant-time compare, fail closed on an unset secret, one identical 401 |
-| `cors.js` | Reflect an allowlisted origin only, always `Vary: Origin`, no wildcard, optional headers only when asked for |
+| `cors.js` | Reflect an allowlisted origin only, always `Vary: Origin`, no wildcard, optional headers only when asked for; `onlyWhenAllowed: true` (v2.1.0) sends them to allowlisted origins only |
 | `meta.js` | `GET <prefix>/_meta`, six base fields, additive only (unchanged from v1) |
 | `envelope.js` | Four-level alert envelope, binding then URL then console, never throws; adds `buildEnvelope()` and `notifyFailure()` |
 
 ## Moving a Worker onto v2
 
-1. Download `worker-meta-kit-2.0.0.tar.gz` and its manifest from the release
+1. Download `worker-meta-kit-2.1.0.tar.gz` and its manifest from the release
    (or the workflow artifact for the tag) and check the archive hash.
 2. Copy only the files you use into `src/`, for example `auth.js`.
 3. Replace the Worker's own copy of that logic with the kit call. Keep the
@@ -43,7 +43,7 @@ when its own repo changes.
 
    ```bash
    python3 scripts/verify_vendored.py \
-     --manifest worker-meta-kit-2.0.0.release-manifest.json \
+     --manifest worker-meta-kit-2.1.0.release-manifest.json \
      --dir src --file auth.js --file cors.js
    ```
 
